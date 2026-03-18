@@ -1,0 +1,52 @@
+<%- include('../partials/header') %>
+<div class="ship-layout">
+  <div class="ship-header"><h2>Post a Shipment Request</h2><p>Fill in your route and timing details.</p></div>
+  <% const currentStep = 1; %><%- include('../partials/steps') %>
+  <% if (errors.length > 0) { %><div class="alert alert-error"><%= errors[0].msg %></div><% } %>
+  <form method="POST" action="/ship/step1">
+    <div class="form-card">
+      <div class="form-card-title"><span class="fc-icon">📍</span> Pickup & Delivery</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Pickup City *</label>
+          <input class="form-input" type="text" name="fromCity" value="<%= old.fromCity||'' %>" placeholder="e.g. Delhi" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Delivery City *</label>
+          <input class="form-input" type="text" name="toCity" value="<%= old.toCity||'' %>" placeholder="e.g. Mumbai" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pickup Address</label>
+          <input class="form-input" type="text" name="fromAddress" value="<%= old.fromAddress||'' %>" placeholder="Street / Area / Landmark"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Delivery Address</label>
+          <input class="form-input" type="text" name="toAddress" value="<%= old.toAddress||'' %>" placeholder="Street / Area / Landmark"/>
+        </div>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="form-card-title"><span class="fc-icon">📅</span> Timing</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Preferred Pickup Date *</label>
+          <input class="form-input" type="date" name="pickupDate" value="<%= old.pickupDate||'' %>" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Flexibility</label>
+          <select class="form-input" name="flexibility">
+            <option value="exact">Exact date only</option>
+            <option value="1day">± 1 day</option>
+            <option value="3days">± 3 days</option>
+            <option value="week">This week</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <div></div>
+      <button type="submit" class="btn btn-primary btn-lg">Next: Cargo Details →</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

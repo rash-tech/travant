@@ -1,0 +1,85 @@
+<%- include('partials/header') %>
+<div class="page-container">
+  <a href="/search" class="back-link">← Back to search</a>
+
+  <% if (success && success.length > 0) { %>
+    <div class="alert alert-success" style="margin:16px 0"><%= success[0] %></div>
+  <% } %>
+  <% if (error && error.length > 0) { %>
+    <div class="alert alert-error" style="margin:16px 0"><%= error[0] %></div>
+  <% } %>
+
+  <div class="detail-layout">
+    <div class="detail-main">
+      <div class="detail-hero">
+        <div class="detail-avatar">🚛</div>
+        <div class="detail-info">
+          <div class="detail-name-row">
+            <h1 class="detail-name"><%= truck.owner.firstName %> <%= truck.owner.lastName %></h1>
+            <% if (truck.avgRating >= 4.5) { %><span class="tc-badge badge-verified">⭐ Top Rated</span><% } %>
+          </div>
+          <div class="detail-meta">
+            <% if (truck.avgRating > 0) { %>★ <%= truck.avgRating.toFixed(1) %> · <% } %>
+            <%= truck.totalTrips %> trips completed · Member since <%= new Date(truck.owner.createdAt).getFullYear() %>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h2 class="detail-section-title">Route Details</h2>
+        <div class="route-display">
+          <div class="route-city-big"><%= truck.fromCity %></div>
+          <div class="route-middle">
+            <div class="route-line-big"></div>
+            <div class="route-stops-inline">
+              <% (truck.stops||[]).forEach(s => { %><span class="stop-tag"><%= s %></span><% }) %>
+            </div>
+          </div>
+          <div class="route-city-big"><%= truck.toCity %></div>
+        </div>
+        <div class="detail-grid">
+          <div class="dg-item"><div class="dg-label">Departure</div><div class="dg-val"><%= new Date(truck.departsAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}) %></div></div>
+          <div class="dg-item"><div class="dg-label">Available Space</div><div class="dg-val"><%= truck.availableKg.toLocaleString() %> kg</div></div>
+          <div class="dg-item"><div class="dg-label">Truck Dimensions</div><div class="dg-val"><%= truck.dimensions %></div></div>
+          <div class="dg-item"><div class="dg-label">Total Capacity</div><div class="dg-val"><%= truck.capacityKg.toLocaleString() %> kg</div></div>
+          <% if (truck.truckNumber) { %>
+          <div class="dg-item"><div class="dg-label">Truck Number</div><div class="dg-val"><%= truck.truckNumber %></div></div>
+          <% } %>
+          <div class="dg-item"><div class="dg-label">Price Per kg</div><div class="dg-val" style="color:var(--orange)">₹<%= truck.pricePerKg %></div></div>
+        </div>
+      </div>
+
+      <% if (truck.cargoTypes && truck.cargoTypes.length > 0) { %>
+      <div class="detail-card">
+        <h2 class="detail-section-title">Accepted Cargo Types</h2>
+        <div class="cargo-types">
+          <% truck.cargoTypes.forEach(t => { %><span class="cargo-tag"><%= t %></span><% }) %>
+        </div>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="price-card">
+        <div class="price-main">₹<%= truck.pricePerKg %><span class="price-per">/kg</span></div>
+        <div class="price-note"><%= truck.availableKg.toLocaleString() %> kg available</div>
+      </div>
+
+      <% if (user && truck.owner._id.toString() !== user.id.toString()) { %>
+      <form method="POST" action="/truck/<%= truck._id %>/contact" class="contact-form">
+        <div class="form-group">
+          <label class="form-label">Your Message to Owner *</label>
+          <textarea class="form-textarea" name="message" placeholder="Hi, I'd like to ship 300 kg of electronics from <%= truck.fromCity %> to <%= truck.toCity %>. Available tomorrow morning. Please confirm if you can accommodate." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">📩 Send Request</button>
+      </form>
+      <div class="contact-note">
+        <span>📞</span> After accepting, the owner will contact you directly via phone/WhatsApp.
+      </div>
+      <% } else if (user && truck.owner._id.toString() === user.id.toString()) { %>
+      <div class="alert alert-success">This is your truck listing.</div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

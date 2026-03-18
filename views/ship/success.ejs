@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<div class="success-layout">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <h2 class="success-title">Shipment Posted!</h2>
+    <p class="success-sub">Your request is live. Truck owners on your route will contact you directly via phone or WhatsApp.</p>
+    <div class="success-details">
+      <div class="sd-row"><span class="sd-label">Route</span><span class="sd-val"><%= shipment.fromCity %> → <%= shipment.toCity %></span></div>
+      <div class="sd-row"><span class="sd-label">Weight</span><span class="sd-val"><%= shipment.weightKg %> kg</span></div>
+      <div class="sd-row"><span class="sd-label">Cargo Type</span><span class="sd-val"><%= shipment.cargoType %></span></div>
+      <div class="sd-row"><span class="sd-label">Pickup Date</span><span class="sd-val"><%= new Date(shipment.pickupDate).toLocaleDateString('en-IN',{dateStyle:'medium'}) %></span></div>
+      <div class="sd-row"><span class="sd-label">Your Budget</span><span class="sd-val success-price">₹<%= shipment.budgetPerKg %>/kg</span></div>
+    </div>
+    <div class="success-next">
+      <div class="sn-item">📞 <span>Truck owners will call or WhatsApp you directly</span></div>
+      <div class="sn-item">📍 <span>Share your exact pickup location when contacted</span></div>
+      <div class="sn-item">📸 <span>Have your goods images ready to share</span></div>
+    </div>
+    <div class="success-actions">
+      <a href="/search" class="btn btn-primary btn-lg">Browse Trucks →</a>
+      <a href="/my-shipments" class="btn btn-outline btn-lg">My Shipments</a>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

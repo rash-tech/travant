@@ -1,0 +1,155 @@
+<%- include('partials/header') %>
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div class="sidebar-section-title">Main</div>
+    <a href="/dashboard"          class="sidebar-link active">📊 Overview</a>
+    <a href="/dashboard/add-truck" class="sidebar-link">🚚 Add Truck</a>
+    <a href="/my-shipments"        class="sidebar-link">📦 Shipments</a>
+    <div class="sidebar-section-title">Account</div>
+    <a href="/search"  class="sidebar-link">🔍 Find Routes</a>
+    <a href="/logout"  class="sidebar-link">🚪 Log Out</a>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Good morning, <%= user.name.split(' ')[0] %> 👋</h1>
+        <p class="dash-subtitle">Here's your truck activity overview</p>
+      </div>
+      <a href="/dashboard/add-truck" class="btn btn-primary btn-md">+ List New Truck</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Earnings</div>
+        <div class="stat-val"><%= stats.totalEarnings %></div>
+        <div class="stat-change stat-up">From completed trips</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Trips Completed</div>
+        <div class="stat-val"><%= stats.totalTrips %></div>
+        <div class="stat-change stat-up">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Requests</div>
+        <div class="stat-val"><%= stats.pendingRequests %></div>
+        <div class="stat-change" style="color:var(--orange)"><%= stats.pendingRequests > 0 ? 'Need your response' : 'All clear' %></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Your Rating</div>
+        <div class="stat-val"><%= stats.rating %> ⭐</div>
+        <div class="stat-change stat-up">Avg. from shippers</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <!-- Left column -->
+      <div>
+        <!-- My Trucks -->
+        <div class="dash-card" style="margin-bottom:16px">
+          <div class="dash-card-title">
+            My Truck Listings
+            <a href="/dashboard/add-truck">+ Add New</a>
+          </div>
+          <% if (trucks.length === 0) { %>
+            <div class="empty-state-sm">
+              <p>No trucks listed yet.</p>
+              <a href="/dashboard/add-truck" class="btn btn-primary btn-sm" style="margin-top:8px">List Your Truck</a>
+            </div>
+          <% } else { %>
+            <% trucks.forEach(truck => { %>
+            <div class="shipment-row">
+              <div class="sr-body">
+                <div class="sr-route"><%= truck.fromCity %> → <%= truck.toCity %></div>
+                <div class="sr-meta">
+                  <%= truck.availableKg.toLocaleString() %> kg free ·
+                  ₹<%= truck.pricePerKg %>/kg ·
+                  Departs <%= new Date(truck.departsAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %>
+                </div>
+              </div>
+              <div class="sr-right">
+                <span class="status-badge status-<%= truck.status %>"><%= truck.status %></span>
+                <form method="POST" action="/dashboard/truck/<%= truck._id %>/delete" style="margin-top:4px" onsubmit="return confirm('Remove this listing?')">
+                  <button type="submit" class="btn btn-ghost btn-sm" style="font-size:0.7rem;padding:4px 10px">Remove</button>
+                </form>
+              </div>
+            </div>
+            <% }) %>
+          <% } %>
+        </div>
+
+        <!-- Active Bookings -->
+        <div class="dash-card">
+          <div class="dash-card-title">Active Bookings</div>
+          <% if (activeBookings.length === 0) { %>
+            <div class="empty-state-sm"><p>No active bookings yet.</p></div>
+          <% } else { %>
+            <% activeBookings.forEach(b => { %>
+            <div class="shipment-row">
+              <div class="sr-body">
+                <div class="sr-route"><%= b.truck?.fromCity %> → <%= b.truck?.toCity %></div>
+                <div class="sr-meta">Shipper: <%= b.shipper?.firstName %> <%= b.shipper?.lastName %> · 📞 <%= b.shipper?.phone %></div>
+              </div>
+              <div class="sr-right">
+                <span class="status-badge status-active">accepted</span>
+                <% if (b.totalPrice) { %><span class="sr-price">₹<%= b.totalPrice.toLocaleString() %></span><% } %>
+              </div>
+            </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div>
+        <!-- Incoming Requests -->
+        <div class="dash-card" style="margin-bottom:16px">
+          <div class="dash-card-title">Incoming Requests <% if(requests.length>0){%><span class="req-count-badge"><%= requests.length %></span><%}%></div>
+          <% if (requests.length === 0) { %>
+            <div class="empty-state-sm"><p>No pending requests.</p></div>
+          <% } else { %>
+            <% requests.forEach(r => { %>
+            <div class="request-card">
+              <div class="req-name"><%= r.shipper?.firstName %> <%= r.shipper?.lastName %></div>
+              <div class="req-route"><%= r.truck?.fromCity %> → <%= r.truck?.toCity %></div>
+              <div class="req-msg">"<%= r.message?.substring(0,100) %><%= r.message?.length>100?'...':'' %>"</div>
+              <div class="req-meta">📞 <%= r.shipper?.phone %> · <%= new Date(r.createdAt).toLocaleDateString('en-IN') %></div>
+              <div class="req-actions">
+                <form method="POST" action="/dashboard/request/<%= r._id %>/accept" style="display:inline">
+                  <button type="submit" class="btn btn-primary btn-sm">✅ Accept</button>
+                </form>
+                <form method="POST" action="/dashboard/request/<%= r._id %>/decline" style="display:inline">
+                  <button type="submit" class="btn btn-ghost btn-sm">❌ Decline</button>
+                </form>
+              </div>
+            </div>
+            <% }) %>
+          <% } %>
+        </div>
+
+        <!-- Recent Completed -->
+        <div class="dash-card">
+          <div class="dash-card-title">Recently Completed</div>
+          <% if (completedBookings.length === 0) { %>
+            <div class="empty-state-sm"><p>No completed trips yet.</p></div>
+          <% } else { %>
+            <% completedBookings.forEach(b => { %>
+            <div class="shipment-row">
+              <div class="sr-body">
+                <div class="sr-route"><%= b.shipper?.firstName %>'s shipment</div>
+                <div class="sr-meta"><%= new Date(b.updatedAt).toLocaleDateString('en-IN') %></div>
+              </div>
+              <div class="sr-right">
+                <span class="status-badge status-completed">completed</span>
+                <% if (b.totalPrice) { %><span class="sr-price">₹<%= b.totalPrice.toLocaleString() %></span><% } %>
+              </div>
+            </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('partials/footer') %>

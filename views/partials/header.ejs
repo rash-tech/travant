@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %></title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+
+<% if (user) { %>
+<nav class="app-nav">
+  <a href="/search" class="nav-logo"><span class="logo-dot"></span> Travant</a>
+  <div class="nav-center">
+    <a href="/search"    class="nav-link <%= locals.activePage==='search'    ? 'active':'' %>">🔍 Find Trucks</a>
+    <a href="/ship"      class="nav-link <%= locals.activePage==='ship'      ? 'active':'' %>">📦 Ship Goods</a>
+    <% if (user.role === 'owner') { %>
+    <a href="/dashboard" class="nav-link <%= locals.activePage==='dashboard' ? 'active':'' %>">📊 Dashboard</a>
+    <% } %>
+    <a href="/my-shipments" class="nav-link <%= locals.activePage==='myship' ? 'active':'' %>">📋 My Shipments</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user">
+      <div class="avatar"><%= user.initial %></div>
+      <span class="nav-name"><%= user.name.split(' ')[0] %></span>
+      <span class="nav-role-badge"><%= user.role %></span>
+    </div>
+    <a href="/logout" class="btn btn-ghost btn-sm">Log out</a>
+  </div>
+</nav>
+<% } %>
+
+<% if (locals.flashSuccess && flashSuccess.length > 0) { %>
+  <div class="flash flash-success"><%= flashSuccess[0] %> <span class="flash-close" onclick="this.parentElement.remove()">×</span></div>
+<% } %>
+<% if (locals.flashError && flashError.length > 0) { %>
+  <div class="flash flash-error"><%= flashError[0] %> <span class="flash-close" onclick="this.parentElement.remove()">×</span></div>
+<% } %>

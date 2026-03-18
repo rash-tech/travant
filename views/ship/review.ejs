@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<div class="ship-layout">
+  <div class="ship-header"><h2>Post a Shipment Request</h2><p>Review before posting.</p></div>
+  <% const currentStep = 4; %><%- include('../partials/steps') %>
+  <div class="form-card">
+    <div class="form-card-title"><span class="fc-icon">✅</span> Review Your Shipment</div>
+    <div class="summary-box">
+      <div class="summary-row"><span class="summary-label">Route</span><span class="summary-val"><%= data.fromCity %> → <%= data.toCity %></span></div>
+      <% if (data.fromAddress) { %><div class="summary-row"><span class="summary-label">Pickup Address</span><span class="summary-val"><%= data.fromAddress %></span></div><% } %>
+      <% if (data.toAddress) { %><div class="summary-row"><span class="summary-label">Delivery Address</span><span class="summary-val"><%= data.toAddress %></span></div><% } %>
+      <div class="summary-row"><span class="summary-label">Pickup Date</span><span class="summary-val"><%= data.pickupDate %></span></div>
+      <div class="summary-row"><span class="summary-label">Flexibility</span><span class="summary-val"><%= data.flexibility||'Exact date' %></span></div>
+      <div class="summary-row"><span class="summary-label">Cargo Type</span><span class="summary-val"><%= data.cargoType||'General' %></span></div>
+      <div class="summary-row"><span class="summary-label">Weight</span><span class="summary-val"><%= data.weightKg %> kg</span></div>
+      <div class="summary-row"><span class="summary-label">Packages</span><span class="summary-val"><%= data.packages||1 %></span></div>
+      <% if (data.notes) { %><div class="summary-row"><span class="summary-label">Notes</span><span class="summary-val"><%= data.notes %></span></div><% } %>
+      <div class="summary-row"><span class="summary-label">Your Budget</span><span class="summary-val summary-highlight">₹<%= data.budgetPerKg %>/kg</span></div>
+      <% if (data.images && data.images.length > 0) { %>
+      <div class="summary-row"><span class="summary-label">Images</span><span class="summary-val"><%= data.images.length %> photo(s) uploaded</span></div>
+      <% } %>
+    </div>
+    <div class="info-banner">
+      <span>💡</span>
+      <div>Once posted, truck owners matching your route will be able to see your request and contact you directly.</div>
+    </div>
+  </div>
+  <div class="form-actions">
+    <a href="/ship/step3" class="btn btn-outline btn-lg">← Back</a>
+    <form method="POST" action="/ship/submit" style="display:inline">
+      <button type="submit" class="btn btn-primary btn-lg">🚀 Post Shipment Request</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

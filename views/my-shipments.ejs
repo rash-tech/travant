@@ -1,0 +1,52 @@
+<%- include('partials/header') %>
+<div class="page-container">
+  <div class="page-header-row">
+    <div>
+      <h2 class="page-title">My Shipments</h2>
+      <p class="page-sub">All your posted shipment requests</p>
+    </div>
+    <a href="/ship" class="btn btn-primary btn-md">+ Post New</a>
+  </div>
+
+  <% if (shipments.length === 0) { %>
+  <div class="empty-state">
+    <div class="empty-icon">📦</div>
+    <h3>No shipments yet</h3>
+    <p>Post your first shipment request to get started</p>
+    <a href="/ship" class="btn btn-primary btn-md" style="margin-top:12px">Post a Shipment</a>
+  </div>
+  <% } else { %>
+  <div class="shipments-grid">
+    <% shipments.forEach(s => { %>
+    <div class="shipment-full-card">
+      <div class="sfc-header">
+        <div>
+          <div class="sfc-route"><%= s.fromCity %> → <%= s.toCity %></div>
+          <div class="sfc-meta"><%= s.cargoType %> · <%= s.weightKg %> kg · ₹<%= s.budgetPerKg %>/kg</div>
+        </div>
+        <span class="status-badge status-<%= s.status %>"><%= s.status %></span>
+      </div>
+      <div class="sfc-details">
+        <span>📅 <%= new Date(s.pickupDate).toLocaleDateString('en-IN',{dateStyle:'medium'}) %></span>
+        <span>📦 <%= s.packages %> package(s)</span>
+        <% if (s.notes) { %><span>📝 <%= s.notes.substring(0,50) %><%= s.notes.length>50?'...':'' %></span><% } %>
+      </div>
+      <% if (s.images && s.images.length > 0) { %>
+      <div class="sfc-images">
+        <% s.images.forEach(img => { %>
+        <img src="/uploads/<%= img %>" alt="Cargo" class="sfc-img"/>
+        <% }) %>
+      </div>
+      <% } %>
+      <div class="sfc-footer">
+        <span class="sfc-date">Posted <%= new Date(s.createdAt).toLocaleDateString('en-IN') %></span>
+        <form method="POST" action="/shipment/<%= s._id %>/delete" onsubmit="return confirm('Delete this shipment?')">
+          <button type="submit" class="btn btn-ghost btn-sm">🗑 Remove</button>
+        </form>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

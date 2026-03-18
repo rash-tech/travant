@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+<div class="ship-layout">
+  <div class="ship-header"><h2>Post a Shipment Request</h2><p>Tell us about your cargo.</p></div>
+  <% const currentStep = 2; %><%- include('../partials/steps') %>
+  <% if (errors.length > 0) { %><div class="alert alert-error"><%= errors[0].msg %></div><% } %>
+  <form method="POST" action="/ship/step2">
+    <div class="form-card">
+      <div class="form-card-title"><span class="fc-icon">📦</span> What are you shipping?</div>
+      <div class="type-grid">
+        <% [['📱','Electronics'],['🛋️','Furniture'],['🥬','Food / Agri'],['🏗️','Construction'],['👗','Clothing'],['💊','Medical'],['🛺','Auto Parts'],['📦','General']].forEach(([icon,label]) => { %>
+        <label class="type-card <%= (old.cargoType===label)?'selected':'' %>">
+          <input type="radio" name="cargoType" value="<%= label %>" <%= (old.cargoType===label)?'checked':'' %> style="display:none"/>
+          <div class="type-icon"><%= icon %></div>
+          <div class="type-label"><%= label %></div>
+        </label>
+        <% }) %>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="form-card-title"><span class="fc-icon">⚖️</span> Weight & Budget</div>
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label class="form-label">Weight (kg) *</label>
+          <input class="form-input" type="number" name="weightKg" value="<%= old.weightKg||'' %>" placeholder="500" min="1" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Length (ft)</label>
+          <input class="form-input" type="number" name="lengthFt" value="<%= old.lengthFt||'' %>" placeholder="6" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Width (ft)</label>
+          <input class="form-input" type="number" name="widthFt" value="<%= old.widthFt||'' %>" placeholder="4" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Height (ft)</label>
+          <input class="form-input" type="number" name="heightFt" value="<%= old.heightFt||'' %>" placeholder="4" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. of Packages</label>
+          <input class="form-input" type="number" name="packages" value="<%= old.packages||'1' %>" placeholder="1" min="1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Budget (₹/kg) *</label>
+          <input class="form-input" type="number" name="budgetPerKg" value="<%= old.budgetPerKg||'' %>" placeholder="5" step="0.1" required/>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a href="/ship" class="btn btn-outline btn-lg">← Back</a>
+      <button type="submit" class="btn btn-primary btn-lg">Next: Images & Notes →</button>
+    </div>
+  </form>
+</div>
+<script>
+document.querySelectorAll('.type-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    card.querySelector('input[type=radio]').checked = true;
+  });
+});
+</script>
+<%- include('../partials/footer') %>

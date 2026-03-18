@@ -1,0 +1,11 @@
+<div class="steps-progress">
+  <% [['Route & Timing',1],['Cargo Details',2],['Images & Notes',3],['Review & Post',4]].forEach(([label,n]) => { %>
+  <div class="step-prog">
+    <div class="step-circle <%= currentStep > n ? 'done' : currentStep === n ? 'current' : '' %>">
+      <%= currentStep > n ? '✓' : n %>
+    </div>
+    <span class="step-label <%= currentStep === n ? 'current' : '' %>"><%= label %></span>
+  </div>
+  <% if (n < 4) { %><div class="step-connector <%= currentStep > n ? 'done' : '' %>"></div><% } %>
+  <% }) %>
+</div>

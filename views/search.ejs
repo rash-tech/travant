@@ -1,0 +1,108 @@
+<%- include('partials/header') %>
+<div class="search-hero">
+  <form method="GET" action="/search" class="search-bar">
+    <div class="sb-field">
+      <span class="sb-label">From</span>
+      <input class="sb-input" type="text" name="from" value="<%= query.from %>" placeholder="City A"/>
+    </div>
+    <div class="sb-field">
+      <span class="sb-label">To</span>
+      <input class="sb-input" type="text" name="to" value="<%= query.to %>" placeholder="City B"/>
+    </div>
+    <div class="sb-field">
+      <span class="sb-label">Min Space (kg)</span>
+      <input class="sb-input" type="number" name="weight" value="<%= query.weight %>" placeholder="500"/>
+    </div>
+    <button type="submit" class="sb-btn">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+    </button>
+  </form>
+</div>
+
+<div class="results-layout">
+  <aside class="filters-panel">
+    <div class="filter-heading">Filters</div>
+    <div class="filter-section">
+      <div class="filter-title">Departure</div>
+      <div class="filter-chips">
+        <button class="chip active" onclick="toggleChip(this)">Today</button>
+        <button class="chip" onclick="toggleChip(this)">Tomorrow</button>
+        <button class="chip" onclick="toggleChip(this)">This week</button>
+      </div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-title">Cargo Type</div>
+      <div class="filter-chips">
+        <button class="chip active" onclick="toggleChip(this)">Any</button>
+        <button class="chip" onclick="toggleChip(this)">Electronics</button>
+        <button class="chip" onclick="toggleChip(this)">Furniture</button>
+        <button class="chip" onclick="toggleChip(this)">Food</button>
+        <button class="chip" onclick="toggleChip(this)">Fragile</button>
+      </div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-title">Max Price (₹/kg)</div>
+      <input type="range" class="range-slider" min="1" max="20" value="10" oninput="document.getElementById('pv').textContent='₹'+this.value"/>
+      <div class="range-labels"><span>₹1</span><span id="pv">₹10</span><span>₹20</span></div>
+    </div>
+    <a href="/ship" class="btn btn-primary btn-block" style="margin-top:16px;text-align:center">+ Post Shipment</a>
+    <% if (user && user.role === 'owner') { %>
+    <a href="/dashboard/add-truck" class="btn btn-dark btn-block" style="margin-top:8px;text-align:center">+ List My Truck</a>
+    <% } %>
+  </aside>
+
+  <main class="results-panel">
+    <div class="results-header">
+      <div class="results-count"><span><%= count %></span> trucks found</div>
+      <select class="sort-select">
+        <option>Sort: Best match</option>
+        <option>Sort: Lowest price</option>
+        <option>Sort: Highest rating</option>
+      </select>
+    </div>
+
+    <% if (trucks.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">🚛</div>
+      <h3>No trucks found</h3>
+      <p>Try a different route or clear filters</p>
+      <a href="/search" class="btn btn-primary btn-md" style="margin-top:12px">Clear Search</a>
+    </div>
+    <% } %>
+
+    <div class="truck-list">
+      <% trucks.forEach(truck => { %>
+      <a href="/truck/<%= truck._id %>" class="truck-card">
+        <div class="tc-avatar">🚛</div>
+        <div class="tc-body">
+          <div class="tc-header">
+            <span class="tc-name"><%= truck.owner.firstName %> <%= truck.owner.lastName %></span>
+            <% if (truck.avgRating >= 4.5) { %><span class="tc-badge badge-verified">⭐ Top Rated</span><% } %>
+            <% if (truck.totalTrips > 50) { %><span class="tc-badge badge-hot">🔥 Experienced</span><% } %>
+          </div>
+          <div class="tc-route">
+            <strong><%= truck.fromCity %></strong>
+            <span class="route-arrow">→</span>
+            <strong><%= truck.toCity %></strong>
+            <% if (truck.stops && truck.stops.length > 0) { %>
+            <span class="route-via">via <%= truck.stops.slice(0,2).join(', ') %><% if(truck.stops.length>2){%> +<%=truck.stops.length-2%> more<%}%></span>
+            <% } %>
+          </div>
+          <div class="tc-details">
+            <span class="tc-detail">📐 <%= truck.dimensions %></span>
+            <span class="tc-detail">⚖️ <%= truck.availableKg.toLocaleString() %> kg free</span>
+            <span class="tc-detail">🕐 <%= new Date(truck.departsAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) %></span>
+            <% if (truck.totalTrips > 0) { %><span class="tc-detail">✅ <%= truck.totalTrips %> trips</span><% } %>
+          </div>
+        </div>
+        <div class="tc-right">
+          <div class="tc-price">₹<%= truck.pricePerKg %><span class="tc-price-sub">/kg</span></div>
+          <% if (truck.avgRating > 0) { %><div class="tc-stars">★ <%= truck.avgRating.toFixed(1) %></div><% } %>
+          <span class="btn btn-primary btn-sm">View & Book</span>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+  </main>
+</div>
+<%- include('partials/footer') %>

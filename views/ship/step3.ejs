@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<div class="ship-layout">
+  <div class="ship-header"><h2>Post a Shipment Request</h2><p>Add images and special instructions.</p></div>
+  <% const currentStep = 3; %><%- include('../partials/steps') %>
+  <form method="POST" action="/ship/step3" enctype="multipart/form-data">
+    <div class="form-card">
+      <div class="form-card-title"><span class="fc-icon">📸</span> Upload Goods Images</div>
+      <p class="card-desc">Images help truck owners verify goods before pickup — builds trust and speeds up booking.</p>
+      <div class="upload-box" onclick="document.getElementById('img-input').click()">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Click to upload photos of your goods</div>
+        <div class="upload-sub">JPG, PNG · Max 10MB each · Up to 6 photos</div>
+        <input type="file" id="img-input" name="images" multiple accept="image/*" style="display:none" onchange="previewImgs(this)"/>
+      </div>
+      <div class="upload-preview" id="preview-grid"></div>
+    </div>
+    <div class="form-card">
+      <div class="form-card-title"><span class="fc-icon">📝</span> Notes & Contact</div>
+      <div class="form-group">
+        <label class="form-label">Special Instructions</label>
+        <textarea class="form-textarea" name="notes" placeholder="e.g. Fragile items — handle with care. Available from 9 AM. Please call before arriving."><%= old.notes||'' %></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Preferred Contact Method</label>
+        <select class="form-input" name="contactPref">
+          <option value="whatsapp">WhatsApp preferred</option>
+          <option value="call">Phone call only</option>
+          <option value="either">Either is fine</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a href="/ship/step2" class="btn btn-outline btn-lg">← Back</a>
+      <button type="submit" class="btn btn-primary btn-lg">Next: Review →</button>
+    </div>
+  </form>
+</div>
+<script>
+function previewImgs(input) {
+  const grid = document.getElementById('preview-grid');
+  grid.innerHTML = '';
+  Array.from(input.files).slice(0, 6).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.className = 'preview-thumb';
+      grid.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+</script>
+<%- include('../partials/footer') %>

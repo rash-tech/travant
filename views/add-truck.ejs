@@ -1,0 +1,108 @@
+<%- include('partials/header') %>
+<div class="page-container" style="max-width:760px">
+  <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+  <div class="ship-header">
+    <h2>List Your Truck</h2>
+    <p>Add your truck details so shippers can find you and book space on your route.</p>
+  </div>
+
+  <% if (errors.length > 0) { %>
+    <div class="alert alert-error"><%= errors[0].msg %></div>
+  <% } %>
+
+  <form method="POST" action="/dashboard/add-truck">
+
+    <div class="form-card">
+      <div class="form-card-title"><span class="fc-icon">🗺️</span> Route Information</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">From City *</label>
+          <input class="form-input" type="text" name="fromCity" value="<%= old.fromCity||'' %>" placeholder="e.g. Delhi" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">To City *</label>
+          <input class="form-input" type="text" name="toCity" value="<%= old.toCity||'' %>" placeholder="e.g. Mumbai" required/>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Stops Along the Route (comma separated)</label>
+          <input class="form-input" type="text" name="stops" value="<%= old.stops||'' %>" placeholder="e.g. Agra, Gwalior, Bhopal"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Departure Date & Time *</label>
+          <input class="form-input" type="datetime-local" name="departsAt" value="<%= old.departsAt||'' %>" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Truck Number Plate</label>
+          <input class="form-input" type="text" name="truckNumber" value="<%= old.truckNumber||'' %>" placeholder="e.g. DL 01 CA 4421"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title"><span class="fc-icon">📐</span> Truck Dimensions & Capacity</div>
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label class="form-label">Length (ft) *</label>
+          <input class="form-input" type="number" name="lengthFt" value="<%= old.lengthFt||'' %>" placeholder="18" step="0.1" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Width (ft) *</label>
+          <input class="form-input" type="number" name="widthFt" value="<%= old.widthFt||'' %>" placeholder="8" step="0.1" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Height (ft) *</label>
+          <input class="form-input" type="number" name="heightFt" value="<%= old.heightFt||'' %>" placeholder="7" step="0.1" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Capacity (kg) *</label>
+          <input class="form-input" type="number" name="capacityKg" value="<%= old.capacityKg||'' %>" placeholder="5000" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Available Space (kg) *</label>
+          <input class="form-input" type="number" name="availableKg" value="<%= old.availableKg||'' %>" placeholder="5000" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price Per kg (₹) *</label>
+          <input class="form-input" type="number" name="pricePerKg" value="<%= old.pricePerKg||'' %>" placeholder="4.5" step="0.1" required/>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title"><span class="fc-icon">📦</span> Accepted Cargo Types</div>
+      <div class="type-grid">
+        <% [['📱','Electronics'],['🛋️','Furniture'],['🥬','Food / Agri'],['🏗️','Construction'],['👗','Clothing'],['💊','Medical'],['🛺','Auto Parts'],['📦','General']].forEach(([icon,label]) => { %>
+        <label class="type-card">
+          <input type="checkbox" name="cargoTypes" value="<%= label %>" style="display:none" <%= (old.cargoTypes||[]).includes(label)?'checked':'' %>/>
+          <div class="type-icon"><%= icon %></div>
+          <div class="type-label"><%= label %></div>
+        </label>
+        <% }) %>
+      </div>
+      <div class="form-group" style="margin-top:16px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.88rem;color:var(--text)">
+          <input type="checkbox" name="isRecurring" style="width:16px;height:16px;accent-color:var(--orange)"/>
+          This is a recurring route (I make this trip regularly)
+        </label>
+      </div>
+    </div>
+
+    <div class="form-actions" style="margin-top:8px">
+      <a href="/dashboard" class="btn btn-outline btn-lg">Cancel</a>
+      <button type="submit" class="btn btn-primary btn-lg">🚚 List My Truck</button>
+    </div>
+  </form>
+</div>
+
+<script>
+// Cargo type checkbox toggle
+document.querySelectorAll('.type-card').forEach(card => {
+  const cb = card.querySelector('input[type=checkbox]');
+  if (cb.checked) card.classList.add('selected');
+  card.addEventListener('click', () => {
+    cb.checked = !cb.checked;
+    card.classList.toggle('selected', cb.checked);
+  });
+});
+</script>
+<%- include('partials/footer') %>

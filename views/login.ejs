@@ -1,0 +1,100 @@
+<%- include('partials/header') %>
+<div class="auth-layout">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-logo"><span class="logo-dot"></span> Travant</div>
+      <div class="auth-tagline">Truck + Ayudante · Ship Smarter</div>
+    </div>
+    <div class="auth-hero">
+      <h2>Empty truck?<br><span>Fill the gap.</span><br>Earn more.</h2>
+      <p>Connect truck owners with shippers along the same route. Save money. Reduce empty trips.</p>
+    </div>
+    <div class="auth-stats">
+      <div class="as-item"><div class="as-num">2,400+</div><div class="as-label">Active Trucks</div></div>
+      <div class="as-item"><div class="as-num">180+</div><div class="as-label">Routes</div></div>
+      <div class="as-item"><div class="as-num">40%</div><div class="as-label">Cost Saved</div></div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-box">
+      <h3><%= mode === 'login' ? 'Welcome back' : 'Create account' %></h3>
+      <p><%= mode === 'login' ? 'Sign in to your Travant account' : 'Start shipping smarter today — it\'s free' %></p>
+
+      <div class="auth-toggle">
+        <a href="/login"  class="toggle-btn <%= mode==='login'  ? 'active':'' %>">Sign In</a>
+        <a href="/signup" class="toggle-btn <%= mode==='signup' ? 'active':'' %>">Sign Up</a>
+      </div>
+
+      <% if (errors.length > 0) { %>
+        <div class="alert alert-error"><%= errors[0].msg %></div>
+      <% } %>
+
+      <% if (mode === 'login') { %>
+      <form method="POST" action="/login">
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input class="form-input" type="text" name="phone" value="<%= old.phone||'' %>" placeholder="+91 98765 43210" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" name="password" placeholder="Your password" required/>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:8px">Sign In →</button>
+      </form>
+      <div class="auth-footer">Don't have an account? <a href="/signup">Sign up free</a></div>
+
+      <% } else { %>
+      <form method="POST" action="/signup">
+        <div class="role-selector">
+          <label class="role-card <%= (old.role||'shipper')==='shipper' ? 'selected':'' %>">
+            <input type="radio" name="role" value="shipper" <%= (old.role||'shipper')==='shipper'?'checked':'' %> style="display:none"/>
+            <div class="role-icon">📦</div>
+            <div class="role-label">I'm a Shipper</div>
+            <div class="role-sub">I want to send goods</div>
+          </label>
+          <label class="role-card <%= old.role==='owner' ? 'selected':'' %>">
+            <input type="radio" name="role" value="owner" <%= old.role==='owner'?'checked':'' %> style="display:none"/>
+            <div class="role-icon">🚚</div>
+            <div class="role-label">Truck Owner</div>
+            <div class="role-sub">I have a truck</div>
+          </label>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name *</label>
+            <input class="form-input" type="text" name="firstName" value="<%= old.firstName||'' %>" placeholder="Rahul" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input class="form-input" type="text" name="lastName" value="<%= old.lastName||'' %>" placeholder="Sharma"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number *</label>
+          <input class="form-input" type="tel" name="phone" value="<%= old.phone||'' %>" placeholder="+91 98765 43210" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email (optional)</label>
+          <input class="form-input" type="email" name="email" value="<%= old.email||'' %>" placeholder="rahul@email.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password * (min 6 characters)</label>
+          <input class="form-input" type="password" name="password" placeholder="Create a strong password" required/>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:8px">Create Account →</button>
+      </form>
+      <div class="auth-footer">Already have an account? <a href="/login">Sign in</a></div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.role-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+  });
+});
+</script>
+<%- include('partials/footer') %>
